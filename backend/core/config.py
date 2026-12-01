@@ -1,0 +1,15 @@
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    DATABASE_URL: str = "sqlite:///./app.db"
+    SECRET_KEY: str = "change-me-in-production"
+    DEBUG: bool = False
+    LOG_LEVEL: str = "INFO"
+    ALLOWED_ORIGINS: list[str] = ["http://localhost:3000"]
+
+    class Config:
+        env_file = ".env"
+
+
+settings = Settings()
