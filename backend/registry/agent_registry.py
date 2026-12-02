@@ -4,16 +4,22 @@ from registry.agent_metadata import AgentMetadata
 
 
 class AgentRegistry:
-    _agents: Dict[str, AgentMetadata] = {}
+    def __init__(self):
+        self.agents = {}
 
-    def register(self, metadata: AgentMetadata) -> None:
-        self._agents[metadata.agent_id] = metadata
+    def register(self, agent_id, adapter):
+        if agent_id in self.agents:
+            raise ValueError(f"Agent already registered: {agent_id}")
+        self.agents[agent_id] = adapter
 
-    def get(self, agent_id: str) -> Optional[AgentMetadata]:
-        return self._agents.get(agent_id)
 
-    def list_all(self) -> list[AgentMetadata]:
-        return list(self._agents.values())
+    def get_agent(self, agent_id):
+        return self.agents.get(agent_id)
 
+    def list_agents(self):
+        return list(self.agents.keys())
+
+    def unregister(self, agent_id):
+        self.agents.pop(agent_id, None)
 
 registry = AgentRegistry()

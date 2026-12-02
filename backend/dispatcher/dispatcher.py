@@ -1,13 +1,15 @@
 """Task dispatcher — routes tasks to the right agent adapter."""
-from typing import Any, Dict
-from registry.agent_registry import registry
-from dispatcher.adapters.base import BaseAdapter
+from typing import Dict, Type
+from registry.agent_registry import AgentRegistry
+from dispatcher.adapters.base import BaseAgentAdapter
 from dispatcher.adapters.langgraph_adapter import LangGraphAdapter
 from dispatcher.adapters.langchain_adapter import LangChainAdapter
 from dispatcher.adapters.crewai_adapter import CrewAIAdapter
 from dispatcher.adapters.http_adapter import HTTPAdapter
+from schemas.agent_request import AgentRequest
+from schemas.agent_response import AgentResponse
 
-ADAPTER_MAP: Dict[str, type[BaseAdapter]] = {
+ADAPTER_MAP: Dict[str, Type[BaseAgentAdapter]] = {
     "langgraph": LangGraphAdapter,
     "langchain": LangChainAdapter,
     "crewai": CrewAIAdapter,
@@ -15,13 +17,17 @@ ADAPTER_MAP: Dict[str, type[BaseAdapter]] = {
 }
 
 
-class Dispatcher:
-    async def dispatch(self, agent_id: str, payload: Dict[str, Any]) -> Any:
-        metadata = registry.get(agent_id)
-        if not metadata:
-            raise ValueError(f"Agent '{agent_id}' not found in registry.")
-        adapter_cls = ADAPTER_MAP.get(metadata.framework)
-        if not adapter_cls:
-            raise ValueError(f"No adapter for framework '{metadata.framework}'.")
-        adapter = adapter_cls(metadata)
-        return await adapter.run(payload)
+class AgentDispatcher:
+    def __init__(self, registry: AgentRegistry):
+        self.registry = registry
+
+    async def execute(self, request: AgentRequest) -> AgentResponse:
+        adapter = self.registry.get_agent(request.agent_id)
+        if adapter is None:
+            return AgentResponse(
+                task_id=request.task_id,
+                agent_id=request.agent_id,
+                status="failed",
+                error=f"Agent '{request.agent_id}' not found in registry",
+            )
+        return await adapter.execute(request)

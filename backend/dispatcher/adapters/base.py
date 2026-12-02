@@ -1,13 +1,14 @@
 """Base adapter interface all framework adapters must implement."""
 from abc import ABC, abstractmethod
-from typing import Any, Dict
-from registry.agent_metadata import AgentMetadata
+from schemas.agent_request import AgentRequest
+from schemas.agent_response import AgentResponse
 
 
-class BaseAdapter(ABC):
-    def __init__(self, metadata: AgentMetadata) -> None:
-        self.metadata = metadata
+class BaseAgentAdapter(ABC):
+    def __init__(self, agent_id: str):
+        self.agent_id = agent_id
 
     @abstractmethod
-    async def run(self, payload: Dict[str, Any]) -> Any:
+    async def execute(self, request: AgentRequest) -> AgentResponse:
         """Execute the agent and return its result."""
+        pass

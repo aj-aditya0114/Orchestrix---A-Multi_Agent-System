@@ -1,9 +1,13 @@
 from typing import Any, Dict, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class AgentRequest(BaseModel):
-    agent_id: str
     task_id: str
-    payload: Dict[str, Any]
+    user_id: str
+    session_id: str
+    agent_id: str
+    task: str
+    input: Dict[str, Any] = Field(default_factory=dict)
+    context: Dict[str, Any] = Field(default_factory=dict)
     metadata: Optional[Dict[str, Any]] = None
