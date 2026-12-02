@@ -5,7 +5,7 @@ from orchestrator.nodes import planner_node, parallel_dispatcher_node, aggregato
 from orchestrator.routing import route_after_planner
 
 
-def build_graph() -> StateGraph:
+def build_graph(checkpointer=None) -> StateGraph:
     graph = StateGraph(AgentState)
 
     graph.add_node("planner", planner_node)
@@ -17,4 +17,6 @@ def build_graph() -> StateGraph:
     graph.add_edge("parallel_dispatcher", "aggregator")
     graph.add_edge("aggregator", END)
 
+    if checkpointer is not None:
+        return graph.compile(checkpointer=checkpointer)
     return graph.compile()
