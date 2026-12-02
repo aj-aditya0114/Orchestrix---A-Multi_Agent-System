@@ -2,9 +2,10 @@
 from orchestrator.state import AgentState
 
 
-def route_next(state: AgentState) -> str:
+def route_after_planner(state: AgentState) -> str:
     if state.error:
         return "aggregator"
-    if state.plan:
-        return "dispatcher"
+    # Use parallel dispatcher whenever we have a task list (single or multi)
+    if state.tasks:
+        return "parallel_dispatcher"
     return "aggregator"

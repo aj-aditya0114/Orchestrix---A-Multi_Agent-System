@@ -1,0 +1,8 @@
+title: Blog Writer
+description: Writes well-structured blog posts on any topic
+framework: langchain
+tags:
+  - blog
+  - writing
+  - content
+author: ashishpatel26

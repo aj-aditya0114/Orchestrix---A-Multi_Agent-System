@@ -1,4 +1,4 @@
-"""Wire up the three concrete agents with their adapters and metadata."""
+"""Wire up all concrete agents with their adapters and metadata."""
 import asyncio
 from pathlib import Path
 
@@ -13,6 +13,7 @@ from agents.web_research_agent.web_agent import build_graph as build_research_gr
 from langchain_core.runnables import RunnableLambda
 from agents.code_reviewer.review_agent import review_code
 from agents.email_drafter.drefter_agent import build_email_crew
+from agents.blog_writer.blog_agent import write_blog
 
 
 def register_all_agents() -> None:
@@ -65,7 +66,27 @@ def register_all_agents() -> None:
         ),
     )
 
-    # 3. Email Drafter Agent  (CrewAI)
+    # 3. Blog Writer Agent  (LangChain)
+    registry.register(
+        "blog_writer",
+        LangChainAdapter(
+            agent_id="blog_writer",
+            agent=RunnableLambda(
+                lambda inp: write_blog(topic=inp.get("query", inp.get("topic", "general")))
+            ),
+            input_mapper=lambda req: req.input,
+        ),
+        metadata=AgentMetadata(
+            agent_id="blog_writer",
+            name="Blog Writer",
+            description="Writes well-structured blog posts on any topic",
+            framework="langchain",
+            tags=["blog", "writing", "content"],
+            author="ashishpatel26",
+        ),
+    )
+
+    # 4. Email Drafter Agent  (CrewAI)
     class _EmailCrew:
         async def kickoff_async(self, inputs: dict) -> str:
             return await asyncio.get_event_loop().run_in_executor(
