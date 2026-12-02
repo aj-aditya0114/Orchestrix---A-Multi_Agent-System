@@ -20,10 +20,7 @@ class LangGraphAdapter(BaseAgentAdapter):
     async def execute(self, request: AgentRequest) -> AgentResponse:
         try:
             graph_input = self.input_mapper(request)
-            result = await self.graph.ainvoke(
-                graph_input,
-                config={"configurable": {"thread_id": request.session_id}},
-            )
+            result = await self.graph.ainvoke(graph_input)
             final_result = self.result_mapper(result)
             return AgentResponse(
                 task_id=request.task_id,

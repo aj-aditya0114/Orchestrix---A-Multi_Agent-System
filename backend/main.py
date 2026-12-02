@@ -1,7 +1,11 @@
+from pathlib import Path
+
 from fastapi import FastAPI
-from api.routes import chat, tasks, agents, executions
-from core.logging import setup_logging
+
+from api.routes import agents, chat, executions, tasks
 from core.config import settings
+from core.logging import setup_logging
+from registry.discovery import discover_agents
 from registry.register_agents import register_all_agents
 
 setup_logging()
@@ -13,10 +17,13 @@ app.include_router(tasks.router, prefix="/api/tasks", tags=["tasks"])
 app.include_router(agents.router, prefix="/api/agents", tags=["agents"])
 app.include_router(executions.router, prefix="/api/executions", tags=["executions"])
 
+_AGENTS_DIR = Path(__file__).parent / "agents"
+
 
 @app.on_event("startup")
 async def startup():
-    register_all_agents()
+    register_all_agents()                 # adapters + metadata for known agents
+    discover_agents(_AGENTS_DIR)          # pick up metadata for any additional agents
 
 
 @app.get("/health")

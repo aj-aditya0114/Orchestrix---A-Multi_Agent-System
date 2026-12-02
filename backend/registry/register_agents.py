@@ -1,76 +1,73 @@
-"""
-Wire up the three concrete agents to the shared registry.
+"""Wire up the three concrete agents with their adapters and metadata."""
+import asyncio
+from pathlib import Path
 
-Each agent is wrapped in the appropriate adapter so that AgentDispatcher
-can call every agent through the same execute(request) interface.
-"""
+from registry.agent_metadata import AgentMetadata
 from registry.agent_registry import registry
 from dispatcher.adapters.langgraph_adapter import LangGraphAdapter
 from dispatcher.adapters.langchain_adapter import LangChainAdapter
 from dispatcher.adapters.crewai_adapter import CrewAIAdapter
 
-# ── LangGraph agent: Web Research ────────────────────────────────────────────
+# ── Agents ────────────────────────────────────────────────────────────────────
 from agents.web_research_agent.web_agent import build_graph as build_research_graph
-
-# ── LangChain agent: Code Reviewer ───────────────────────────────────────────
 from langchain_core.runnables import RunnableLambda
 from agents.code_reviewer.review_agent import review_code
-
-# ── CrewAI agent: Email Drafter ───────────────────────────────────────────────
 from agents.email_drafter.drefter_agent import build_email_crew
-from crewai import Agent, Crew, Process, Task
-from langchain_openai import ChatOpenAI
 
 
 def register_all_agents() -> None:
-    """Call once at application startup to populate the registry."""
+    """Call once at startup to populate the registry with adapters + metadata."""
 
     # 1. Web Research Agent  (LangGraph)
-    research_graph = build_research_graph()
-
     registry.register(
-        "web_researcher",
+        "web_research_agent",
         LangGraphAdapter(
-            agent_id="web_researcher",
-            graph=research_graph,
-            # Map AgentRequest → graph input dict
+            agent_id="web_research_agent",
+            graph=build_research_graph(),
             input_mapper=lambda req: {
                 "query": req.input.get("query", req.task),
                 "messages": [],
                 "search_results": [],
                 "report": "",
             },
-            # Pull the finished report out of the graph state
             result_mapper=lambda state: state.get("report", ""),
+        ),
+        metadata=AgentMetadata(
+            agent_id="web_research_agent",
+            name="Web Research Agent",
+            description="Searches the web and synthesizes a structured research report",
+            framework="langgraph",
+            tags=["research", "web-search", "langgraph"],
+            author="ashishpatel26",
         ),
     )
 
     # 2. Code Reviewer Agent  (LangChain)
-    # Wrap the synchronous review_code function as a LangChain Runnable
-    # so the adapter can call .ainvoke() on it.
-    code_review_runnable = RunnableLambda(
-        lambda inp: review_code(
-            code=inp.get("code", ""),
-            language=inp.get("language", "python"),
-        )
-    )
-
     registry.register(
         "code_reviewer",
         LangChainAdapter(
             agent_id="code_reviewer",
-            agent=code_review_runnable,
+            agent=RunnableLambda(
+                lambda inp: review_code(
+                    code=inp.get("code", ""),
+                    language=inp.get("language", "python"),
+                )
+            ),
             input_mapper=lambda req: req.input,
+        ),
+        metadata=AgentMetadata(
+            agent_id="code_reviewer",
+            name="Code Reviewer",
+            description="Reviews code for bugs, security issues, and style violations",
+            framework="langchain",
+            tags=["code-review", "security", "quality"],
+            author="ashishpatel26",
         ),
     )
 
     # 3. Email Drafter Agent  (CrewAI)
-    # CrewAI Crew objects are constructed per-call inside build_email_crew,
-    # so we wrap that factory in a minimal Crew holder that exposes
-    # kickoff_async via a thin async shim.
-    class EmailDrafterCrew:
+    class _EmailCrew:
         async def kickoff_async(self, inputs: dict) -> str:
-            import asyncio
             return await asyncio.get_event_loop().run_in_executor(
                 None,
                 lambda: build_email_crew(
@@ -84,8 +81,16 @@ def register_all_agents() -> None:
         "email_drafter",
         CrewAIAdapter(
             agent_id="email_drafter",
-            crew=EmailDrafterCrew(),
+            crew=_EmailCrew(),
             input_mapper=lambda req: req.input,
             result_mapper=lambda result: result,
+        ),
+        metadata=AgentMetadata(
+            agent_id="email_drafter",
+            name="Email Drafter",
+            description="Two-agent CrewAI system that drafts professional emails from context",
+            framework="crewai",
+            tags=["email", "communication", "productivity"],
+            author="ashishpatel26",
         ),
     )
