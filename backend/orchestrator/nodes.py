@@ -77,7 +77,8 @@ async def planner_node(state: AgentState) -> dict:
         if best:
             tasks = [Task(agent_id=best, task=state.user_input)]
         else:
-            return {"error": "No suitable agent found for this request."}
+            # No agent matched — flag for direct LLM answer
+            return {"general_question": True}
 
     # For backward compat keep selected_agent as the first agent
     return {
@@ -171,6 +172,23 @@ async def dispatcher_node(state: AgentState) -> dict:
     if response.status == "failed":
         return {"error": response.error or "Agent execution failed."}
     return {"results": [{"agent_id": response.agent_id, "result": response.result}]}
+
+
+# ---------------------------------------------------------------------------
+# Aggregator
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# General LLM node — answers questions not handled by any agent
+# ---------------------------------------------------------------------------
+
+async def general_llm_node(state: AgentState) -> dict:
+    """Directly answer questions that don't match any registered agent."""
+    from langchain_groq import ChatGroq
+
+    llm = ChatGroq(api_key=settings.GROQ_API_KEY, model=settings.GROQ_MODEL)
+    response = await llm.ainvoke(state.user_input)
+    return {"final_response": response.content.strip()}
 
 
 # ---------------------------------------------------------------------------

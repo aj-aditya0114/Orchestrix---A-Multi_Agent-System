@@ -17,3 +17,4 @@ class AgentState(BaseModel):
     results: List[Dict[str, Any]] = []
     final_response: Optional[str] = None
     error: Optional[str] = None
+    general_question: bool = False

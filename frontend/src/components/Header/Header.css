@@ -1,0 +1,260 @@
+/* ── Header shell ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 62px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-accent);
+  flex-shrink: 0;
+  z-index: 200;
+  position: relative;
+}
+
+/* Gradient rule */
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--header-rule);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ── Left ── */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.header-logo {
+  width: 38px;
+  height: 38px;
+  background: var(--logo-gradient);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-accent);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-logo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg, transparent 40%, rgba(255,255,255,0.14) 50%, transparent 60%
+  );
+  animation: shimmer 3s ease-in-out infinite;
+  background-size: 400px 100%;
+}
+
+.header-logo svg {
+  width: 20px;
+  height: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.header-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.header-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: var(--title-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header-subtitle {
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+/* ── Right cluster ── */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Clock */
+.header-datetime {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.header-time {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.header-date {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ════════════════════════════════
+   Theme toggle button
+════════════════════════════════ */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid var(--border-accent);
+  border-radius: 20px;
+  padding: 5px 12px 5px 6px;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-family: 'Inter', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+  background: var(--accent-dim);
+  color: var(--text-primary);
+}
+
+/* Track */
+.theme-toggle-track {
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--accent-dim);
+  border: 1px solid var(--border-accent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 0.25s;
+}
+
+.theme-toggle.light .theme-toggle-track {
+  background: var(--accent-dim);
+}
+
+.theme-toggle.dark .theme-toggle-track {
+  background: var(--accent-dim);
+}
+
+/* Thumb */
+.theme-toggle-thumb {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--btn-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  left: 1px;
+}
+
+.theme-toggle.light .theme-toggle-thumb {
+  left: 17px;
+}
+
+.theme-icon {
+  width: 10px;
+  height: 10px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-icon svg {
+  width: 10px;
+  height: 10px;
+  stroke: white;
+  fill: none;
+}
+
+.theme-toggle-label {
+  letter-spacing: 0.2px;
+  min-width: 28px;
+  text-align: left;
+}
+
+/* ── Status pill ── */
+.header-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  border: 1px solid;
+}
+
+.header-status.connected {
+  background: rgba(16,185,129,0.08);
+  color: #10b981;
+  border-color: rgba(16,185,129,0.25);
+}
+
+.header-status.disconnected {
+  background: rgba(239,68,68,0.08);
+  color: #ef4444;
+  border-color: rgba(239,68,68,0.25);
+}
+
+.header-status.checking {
+  background: var(--gold-dim);
+  color: var(--gold-light);
+  border-color: var(--border-gold);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.connected {
+  background: #10b981;
+  box-shadow: 0 0 7px rgba(16,185,129,0.65);
+  animation: pulse-green 2.2s infinite;
+}
+
+.status-dot.disconnected {
+  background: #ef4444;
+  box-shadow: 0 0 7px rgba(239,68,68,0.55);
+}
+
+.status-dot.checking {
+  background: var(--gold-primary);
+  box-shadow: 0 0 7px var(--gold-glow);
+  animation: pulse-green 1.5s infinite;
+}

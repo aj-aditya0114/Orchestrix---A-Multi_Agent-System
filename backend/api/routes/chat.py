@@ -7,7 +7,7 @@ from typing import List
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-from langgraph_checkpoint_postgres.aio import AsyncPostgresSaver
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from orchestrator.graph import build_graph
 from orchestrator.state import AgentState
